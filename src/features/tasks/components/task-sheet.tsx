@@ -9,7 +9,7 @@ import { Sheet } from "@/components/ui/sheet";
 import { ActivityItem } from "@/features/activity/components/activity-item";
 import { useActivity } from "@/features/activity/hooks";
 import { Comments } from "@/features/comments/components/comments";
-import { useMembers } from "@/features/members/hooks";
+import { MemberPicker } from "@/features/members/components/member-picker";
 import { useProjects } from "@/features/projects/hooks";
 import { ApiClientError } from "@/lib/api";
 import { t } from "@/lib/i18n";
@@ -19,7 +19,6 @@ import { useDeleteTask, useTask, useUpdateTask } from "../hooks";
 
 export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) {
   const { data: task, error } = useTask(id);
-  const { data: members = [] } = useMembers();
   const { data: projects = [] } = useProjects();
   const history = useActivity({ task: id });
   const update = useUpdateTask();
@@ -86,13 +85,6 @@ export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) 
             options={PRIORITIES.map((p) => ({ value: p, label: t(`priority.${p}`) }))}
           />
         </Field>
-        <Field label={t("fields.assigneeId")}>
-          <NativeSelect
-            value={task.assigneeId ?? ""}
-            onChange={(event) => save("assigneeId", Number(event.target.value) || null)}
-            options={[{ value: "", label: t("common.unassigned") }, ...members.map((m) => ({ value: m.id, label: m.name }))]}
-          />
-        </Field>
         <Field label={t("fields.projectId")}>
           <NativeSelect
             value={task.projectId}
@@ -106,6 +98,11 @@ export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) 
           <Input type="date" value={task.dueDate ?? ""} onChange={(event) => save("dueDate", event.target.value || null)} />
         </Field>
       </div>
+      <MemberPicker
+        label={t("fields.assigneeIds")}
+        value={task.assignees.map((person) => person.id)}
+        onChange={(assigneeIds) => update.mutate({ id, patch: { assigneeIds } })}
+      />
       <Field label={t("fields.description")}>
         <Textarea
           key={`description-${task.description}`}

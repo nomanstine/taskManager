@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n";
 import { STATUSES } from "@/shared/constants";
 import type { Status, Task } from "@/shared/types";
 import { useUpdateTask } from "../hooks";
-import { CommentCount, DueDate, Owner, PriorityPill } from "./task-meta";
+import { Assignees, CommentCount, DueDate, PriorityPill } from "./task-meta";
 
 type Props = { tasks: Task[]; showProject: boolean; onOpen: (id: number) => void };
 
@@ -70,7 +70,7 @@ export function BoardView({ tasks, showProject, onOpen }: Props) {
                   <DueDate task={task} />
                   <CommentCount count={task.commentCount} />
                 </span>
-                <Owner name={task.assigneeName} />
+                <Assignees people={task.assignees} />
               </button>
             ))}
           </section>

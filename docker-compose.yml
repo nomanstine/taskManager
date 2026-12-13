@@ -27,6 +27,8 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
       # asked for on /setup when the database has no members yet
       SETUP_CODE: ${SETUP_CODE:-setup}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     # taskmanager.com points to 127.0.0.2 in /etc/hosts; a separate address, so port 80 stays free for other projects
     ports: ["127.0.0.2:80:3000", "127.0.0.1:3000:3000"]
     # node_modules and .next stay in volumes, so the container leaves no root-owned files here

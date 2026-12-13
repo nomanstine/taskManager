@@ -59,7 +59,7 @@ function CommentItem({ comment }: { comment: Comment }) {
 
   return (
     <div className="comment">
-      <Avatar name={comment.authorName} />
+      <Avatar name={comment.authorName} photo={comment.authorPhoto} />
       <div className="comment-body">
         <div className="meta">
           <strong className="text-strong">{comment.authorName}</strong>

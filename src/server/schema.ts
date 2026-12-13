@@ -20,6 +20,7 @@ export const members = pgTable(
     email: text().notNull(),
     passwordHash: text(), // argon2id; null until the invite link is used
     theme: text({ enum: THEMES }).notNull().default("auto"),
+    photoUrl: text(), // from Google, if the member connected it
     invitedBy: integer().references((): AnyPgColumn => members.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -93,7 +94,6 @@ export const tasks = pgTable(
     status: text({ enum: STATUSES }).notNull().default("todo"),
     priority: text({ enum: PRIORITIES }).notNull().default("medium"),
     dueDate: date({ mode: "string" }),
-    assigneeId: integer().references(() => members.id, { onDelete: "set null" }),
     doneAt: time(), // starts the auto-archive clock
     archivedAt: time(),
     createdBy: integer().notNull().references(() => members.id),
@@ -102,11 +102,19 @@ export const tasks = pgTable(
   },
   (t) => [
     index("tasks_project_idx").on(t.projectId, t.status),
-    index("tasks_assignee_idx").on(t.assigneeId),
     check("tasks_status_check", oneOf(t.status, STATUSES)),
     check("tasks_priority_check", oneOf(t.priority, PRIORITIES)),
     check("tasks_done_at_check", sql`(${t.status} = 'done') = (${t.doneAt} is not null)`),
   ],
+);
+
+export const taskAssignees = pgTable(
+  "task_assignees",
+  {
+    taskId: integer().notNull().references(() => tasks.id, { onDelete: "cascade" }),
+    memberId: integer().notNull().references(() => members.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.taskId, t.memberId] }), index("task_assignees_member_idx").on(t.memberId)],
 );
 
 /** Only the author may edit or delete a comment (enforced in the service). */

@@ -1,7 +1,7 @@
 // Demo data for local development only. Every demo member has the password in seed-data.json.
 import { hashPassword } from "../src/server/crypto.ts";
 import { db } from "../src/server/db.ts";
-import { activityLog, members, projects, tasks } from "../src/server/schema.ts";
+import { activityLog, members, projects, taskAssignees, tasks } from "../src/server/schema.ts";
 import type { Priority, Status } from "../src/shared/types.ts";
 import data from "./seed-data.json" with { type: "json" };
 
@@ -30,11 +30,11 @@ await db().transaction(async (tx) => {
         status: status as Status,
         priority: priority as Priority,
         dueDate: new Date(Date.now() + dueIn * 864e5).toISOString().slice(0, 10),
-        assigneeId: memberId(assignee),
         createdBy: memberId(creator),
         doneAt: status === "done" ? new Date() : null,
       })
       .returning({ id: tasks.id });
+    await tx.insert(taskAssignees).values({ taskId: task.id, memberId: memberId(assignee) });
     await tx.insert(activityLog).values({
       actorId: memberId(creator),
       type: "task",

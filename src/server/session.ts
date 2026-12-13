@@ -38,7 +38,7 @@ export async function currentMember(): Promise<CurrentMember | null> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
   const [member] = await db()
-    .select({ id: members.id, name: members.name, email: members.email, theme: members.theme })
+    .select({ id: members.id, name: members.name, email: members.email, theme: members.theme, photo: members.photoUrl })
     .from(sessions)
     .innerJoin(members, eq(members.id, sessions.memberId))
     .where(and(eq(sessions.tokenHash, hashToken(token)), gt(sessions.expiresAt, new Date())));

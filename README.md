@@ -45,6 +45,15 @@ Vercel builds this as an ordinary Next.js project. `docker-compose.yml` is only 
 
 Do not run `db:seed` on the real database: its demo password is public.
 
+## Google profile photos (optional)
+
+Members can show their Google picture instead of initials. Google does not give out a picture for an email address, so each member chooses **Use my Google photo** in the profile menu once. This does not change how anyone signs in. Without these settings the menu item is hidden.
+
+1. In the [Google Cloud console](https://console.cloud.google.com), create a project, then set up the **OAuth consent screen** (external) and publish it.
+2. Under **Credentials**, create an **OAuth client ID** of type **Web application**.
+3. Add the redirect URI `<APP_URL>/api/auth/google/callback`, for example `https://your-app.vercel.app/api/auth/google/callback` (and `http://localhost:3000/api/auth/google/callback` for local use).
+4. Set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` or in Vercel. `APP_URL` must be the address people actually open.
+
 ## Passwords
 
 Members change their own password from the profile menu; it asks for the current one and signs out their other devices. A forgotten password is reset from "Forgot password?" on the sign-in page: the link goes only to that member's email and works once, for 1 hour.

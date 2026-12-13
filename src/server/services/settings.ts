@@ -3,11 +3,12 @@ import type { SettingsInput } from "@/shared/schemas";
 import type { CurrentMember, Session } from "@/shared/types";
 import { logActivity } from "../activity";
 import { db } from "../db";
+import { googleEnabled } from "../google";
 import { members, settings } from "../schema";
 
 export async function getSession(member: CurrentMember): Promise<Session> {
   const [row] = await db().select({ autoArchiveDays: settings.autoArchiveDays }).from(settings);
-  return { member, settings: row };
+  return { member, settings: row, googlePhoto: googleEnabled() };
 }
 
 export function saveSettings(member: CurrentMember, input: SettingsInput) {

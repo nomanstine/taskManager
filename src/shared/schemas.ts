@@ -21,7 +21,7 @@ const taskFields = {
   status: z.enum(STATUSES),
   priority: z.enum(PRIORITIES),
   dueDate: z.iso.date().nullable(),
-  assigneeId: id.nullable(),
+  assigneeIds: z.array(id).max(50),
 };
 
 export const taskCreateSchema = z.object(taskFields).omit({ status: true });

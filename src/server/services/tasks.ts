@@ -1,10 +1,10 @@
-import { and, eq, ilike, isNotNull, isNull, lte, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, ilike, inArray, isNotNull, isNull, lte, notInArray, or, sql } from "drizzle-orm";
 import type { TaskCreate, TaskPatch } from "@/shared/schemas";
-import type { CurrentMember, Priority, Task, TaskDetail } from "@/shared/types";
+import type { CurrentMember, Person, Priority, Task, TaskDetail } from "@/shared/types";
 import { logActivity } from "../activity";
 import { db, type Executor, type Tx } from "../db";
 import { ApiError, notFound } from "../errors";
-import { comments, members, projects, settings, tasks } from "../schema";
+import { comments, members, projects, settings, taskAssignees, tasks } from "../schema";
 
 export type TaskFilters = {
   id?: number;
@@ -58,20 +58,23 @@ export function listTasks(filters: TaskFilters, tx: Executor = db()): Promise<Ta
       status: tasks.status,
       priority: tasks.priority,
       dueDate: tasks.dueDate,
-      assigneeId: tasks.assigneeId,
-      assigneeName: members.name,
+      assignees: sql<Person[]>`coalesce((
+        select json_agg(json_build_object('id', ${members.id}, 'name', ${members.name}, 'photo', ${members.photoUrl}) order by ${members.id})
+        from ${taskAssignees} join ${members} on ${members.id} = ${taskAssignees.memberId}
+        where ${taskAssignees.taskId} = ${tasks.id}), '[]')`,
       archived: sql<boolean>`${tasks.archivedAt} is not null`,
       projectArchived: sql<boolean>`${projects.archivedAt} is not null`,
       commentCount: sql`(select count(*) from ${comments} where ${comments.taskId} = ${tasks.id})`.mapWith(Number),
     })
     .from(tasks)
     .innerJoin(projects, eq(projects.id, tasks.projectId))
-    .leftJoin(members, eq(members.id, tasks.assigneeId))
     .where(
       and(
         id ? eq(tasks.id, id) : undefined,
         projectId ? eq(tasks.projectId, projectId) : undefined,
-        assigneeId ? eq(tasks.assigneeId, assigneeId) : undefined,
+        assigneeId
+          ? sql`exists (select 1 from ${taskAssignees} where ${taskAssignees.taskId} = ${tasks.id} and ${taskAssignees.memberId} = ${assigneeId})`
+          : undefined,
         priority ? eq(tasks.priority, priority) : undefined,
         search ? or(ilike(tasks.title, like), ilike(tasks.description, like)) : undefined,
         // a task counts as archived if it, or its whole project, is archived
@@ -93,6 +96,7 @@ export async function getTask(id: number): Promise<TaskDetail> {
       id: comments.id,
       authorId: comments.authorId,
       authorName: members.name,
+      authorPhoto: members.photoUrl,
       body: comments.body,
       createdAt: comments.createdAt,
       editedAt: comments.editedAt,
@@ -118,12 +122,41 @@ export async function lockTask(tx: Tx, id: number) {
   return task;
 }
 
-/** Name of a referenced member, or a 400 if the id does not exist. */
-async function memberName(tx: Tx, id: number | null) {
-  if (id === null) return null;
-  const [row] = await tx.select({ name: members.name }).from(members).where(eq(members.id, id));
-  if (!row) throw new ApiError(400, "invalid");
-  return row.name;
+/** The referenced members, or a 400 if one of the ids does not exist. */
+async function findPeople(tx: Tx, ids: number[]) {
+  const unique = [...new Set(ids)];
+  if (!unique.length) return [];
+  const rows = await tx.select({ id: members.id, name: members.name }).from(members).where(inArray(members.id, unique));
+  if (rows.length !== unique.length) throw new ApiError(400, "invalid");
+  return rows;
+}
+
+/** Makes these the task's assignees, with one log entry for each person added or removed. */
+async function setAssignees(tx: Tx, member: CurrentMember, task: Task, ids: number[]) {
+  const wanted = await findPeople(tx, ids);
+  const added = wanted.filter((person) => !task.assignees.some((current) => current.id === person.id));
+  const removed = task.assignees.filter((current) => !wanted.some((person) => person.id === current.id));
+  if (!added.length && !removed.length) return;
+
+  if (added.length) await tx.insert(taskAssignees).values(added.map((person) => ({ taskId: task.id, memberId: person.id })));
+  if (removed.length) {
+    await tx.delete(taskAssignees).where(
+      and(eq(taskAssignees.taskId, task.id), inArray(taskAssignees.memberId, removed.map((person) => person.id))),
+    );
+  }
+  await tx.update(tasks).set({ updatedAt: new Date() }).where(eq(tasks.id, task.id));
+
+  for (const [action, people] of [["task.assigned", added], ["task.unassigned", removed]] as const) {
+    for (const person of people) {
+      await logActivity(tx, {
+        actorId: member.id,
+        action,
+        taskId: task.id,
+        projectIds: [task.projectId],
+        details: { title: task.title, name: person.name },
+      });
+    }
+  }
 }
 
 /** Name of the project a task is going into. Archived projects take no new tasks. */
@@ -137,8 +170,10 @@ async function targetProject(tx: Tx, id: number) {
 export function createTask(member: CurrentMember, input: TaskCreate) {
   return db().transaction(async (tx) => {
     await targetProject(tx, input.projectId);
-    await memberName(tx, input.assigneeId);
-    const [task] = await tx.insert(tasks).values({ ...input, createdBy: member.id }).returning({ id: tasks.id });
+    const { assigneeIds, ...fields } = input;
+    const assignees = await findPeople(tx, assigneeIds);
+    const [task] = await tx.insert(tasks).values({ ...fields, createdBy: member.id }).returning({ id: tasks.id });
+    if (assignees.length) await tx.insert(taskAssignees).values(assignees.map((person) => ({ taskId: task.id, memberId: person.id })));
     await logActivity(tx, {
       actorId: member.id,
       action: "task.created",
@@ -150,7 +185,7 @@ export function createTask(member: CurrentMember, input: TaskCreate) {
   });
 }
 
-const FIELDS = ["title", "description", "status", "priority", "dueDate", "assigneeId", "projectId"] as const;
+const FIELDS = ["title", "description", "status", "priority", "dueDate", "projectId"] as const;
 
 export function updateTask(member: CurrentMember, id: number, patch: TaskPatch) {
   return db().transaction(async (tx) => {
@@ -162,10 +197,6 @@ export function updateTask(member: CurrentMember, id: number, patch: TaskPatch) 
 
       let from = task[field] === null ? null : String(task[field]);
       let to = value === null ? null : String(value);
-      if (field === "assigneeId") {
-        from = task.assigneeName;
-        to = await memberName(tx, value as number | null);
-      }
       if (field === "projectId") {
         from = task.projectName;
         to = await targetProject(tx, value as number);
@@ -190,6 +221,8 @@ export function updateTask(member: CurrentMember, id: number, patch: TaskPatch) 
         details: { title: task.title, field, from, to },
       });
     }
+
+    if (patch.assigneeIds) await setAssignees(tx, member, task, patch.assigneeIds);
 
     if (patch.archived !== undefined && patch.archived !== task.archived) await setArchived(tx, member, task, patch.archived);
   });

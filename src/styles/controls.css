@@ -18,4 +18,11 @@
   .actions { @apply flex flex-wrap items-center gap-2; }
 
   .avatar { @apply inline-grid size-7 flex-none place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent; }
+  .avatar-image { @apply size-full rounded-full object-cover; }
+  .avatar-stack { @apply inline-flex -space-x-1; }
+  .avatar-stack .avatar { @apply ring-2 ring-surface; }
+
+  .picker { @apply flex flex-wrap gap-2; }
+  .chip { @apply surface flex cursor-pointer items-center gap-1.5 py-0.5 pr-2.5 pl-2 text-body has-[:checked]:border-accent has-[:checked]:bg-accent-soft; }
+  .chip input { @apply accent-accent; }
 }

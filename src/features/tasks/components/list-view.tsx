@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { t } from "@/lib/i18n";
 import { STATUSES } from "@/shared/constants";
 import type { Task } from "@/shared/types";
-import { CommentCount, DueDate, Owner, PriorityPill } from "./task-meta";
+import { Assignees, CommentCount, DueDate, PriorityPill } from "./task-meta";
 
 type Props = { tasks: Task[]; showProject: boolean; onOpen: (id: number) => void };
 
@@ -17,7 +17,7 @@ export function TaskRow({ task, showProject, onOpen, showStatus }: Omit<Props, "
         {showProject && <span className="tag">{task.projectName}</span>}
         {showStatus && <span className="tag">{t(`status.${task.status}`)}</span>}
       </span>
-      <Owner name={task.assigneeName} />
+      <Assignees people={task.assignees} />
       <PriorityPill priority={task.priority} />
       <span className="row-extra text-caption">
         <DueDate task={task} />

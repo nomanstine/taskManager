@@ -9,7 +9,7 @@ import { hashPassword, hashToken, newToken, verifyPassword } from "../crypto";
 import { db, type Executor, type Tx } from "../db";
 import { ApiError, notFound } from "../errors";
 import { appUrl, sendMail } from "../mail";
-import { invites, members, sessions, settings, signInAttempts, tasks } from "../schema";
+import { invites, members, sessions, settings, signInAttempts, taskAssignees, tasks } from "../schema";
 import { endOtherSessions, endSession, startSession } from "../session";
 
 const MAX_ATTEMPTS = 5;
@@ -134,6 +134,7 @@ const memberColumns = {
   id: members.id,
   name: members.name,
   email: members.email,
+  photo: members.photoUrl,
   joined: sql<boolean>`${members.passwordHash} is not null`,
 };
 
@@ -211,18 +212,19 @@ export async function renewInvite(actor: CurrentMember, memberId: number) {
 export function cancelInvite(actor: CurrentMember, memberId: number) {
   return db().transaction(async (tx) => {
     const member = await findWaiting(tx, memberId);
+    // the assignments themselves go with the member row; this is for the log
     const assigned = await tx
-      .update(tasks)
-      .set({ assigneeId: null, updatedAt: new Date() })
-      .where(eq(tasks.assigneeId, memberId))
-      .returning({ id: tasks.id, projectId: tasks.projectId, title: tasks.title });
+      .select({ id: tasks.id, projectId: tasks.projectId, title: tasks.title })
+      .from(taskAssignees)
+      .innerJoin(tasks, eq(tasks.id, taskAssignees.taskId))
+      .where(eq(taskAssignees.memberId, memberId));
     for (const task of assigned) {
       await logActivity(tx, {
         actorId: actor.id,
-        action: "task.updated",
+        action: "task.unassigned",
         taskId: task.id,
         projectIds: [task.projectId],
-        details: { title: task.title, field: "assigneeId", from: member.name, to: null },
+        details: { title: task.title, name: member.name },
       });
     }
     await tx.delete(members).where(eq(members.id, memberId));

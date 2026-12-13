@@ -5,9 +5,11 @@ export type Priority = (typeof PRIORITIES)[number];
 export type Theme = (typeof THEMES)[number];
 export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 
-export type Member = { id: number; name: string; email: string; joined: boolean };
-export type CurrentMember = { id: number; name: string; email: string; theme: Theme };
-export type Session = { member: CurrentMember; settings: { autoArchiveDays: number } };
+/** A member as shown beside a task or comment. */
+export type Person = { id: number; name: string; photo: string | null };
+export type Member = Person & { email: string; joined: boolean };
+export type CurrentMember = Person & { email: string; theme: Theme };
+export type Session = { member: CurrentMember; settings: { autoArchiveDays: number }; googlePhoto: boolean };
 export type Project = { id: number; name: string; archived: boolean; openCount: number; taskCount: number };
 
 export type Task = {
@@ -19,8 +21,7 @@ export type Task = {
   status: Status;
   priority: Priority;
   dueDate: string | null;
-  assigneeId: number | null;
-  assigneeName: string | null;
+  assignees: Person[];
   archived: boolean;
   projectArchived: boolean;
   commentCount: number;
@@ -30,6 +31,7 @@ export type Comment = {
   id: number;
   authorId: number;
   authorName: string;
+  authorPhoto: string | null;
   body: string;
   createdAt: string;
   editedAt: string | null;

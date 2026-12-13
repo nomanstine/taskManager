@@ -4,7 +4,7 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/form";
-import { useMembers } from "@/features/members/hooks";
+import { MemberPicker } from "@/features/members/components/member-picker";
 import { useActiveProjects } from "@/features/projects/hooks";
 import { useFilters } from "@/hooks/use-filters";
 import { t } from "@/lib/i18n";
@@ -15,16 +15,16 @@ import { useCreateTask } from "../hooks";
 export function NewTaskDialog({ onClose }: { onClose: () => void }) {
   const { filters } = useFilters();
   const projects = useActiveProjects();
-  const { data: members = [] } = useMembers();
   const create = useCreateTask();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = Object.fromEntries(new FormData(event.currentTarget));
+    const data = new FormData(event.currentTarget);
+    const form = Object.fromEntries(data);
     const input = taskCreateSchema.safeParse({
       ...form,
       projectId: Number(form.projectId),
-      assigneeId: Number(form.assigneeId) || null,
+      assigneeIds: data.getAll("assigneeIds").map(Number),
       dueDate: form.dueDate || null,
     });
     if (input.success) await create.mutateAsync(input.data).then(onClose, () => {});
@@ -51,12 +51,7 @@ export function NewTaskDialog({ onClose }: { onClose: () => void }) {
               options={projects.data.map((p) => ({ value: p.id, label: p.name }))}
             />
           </Field>
-          <Field label={t("fields.assigneeId")}>
-            <NativeSelect
-              name="assigneeId"
-              options={[{ value: "", label: t("common.unassigned") }, ...members.map((m) => ({ value: m.id, label: m.name }))]}
-            />
-          </Field>
+          <MemberPicker label={t("fields.assigneeIds")} name="assigneeIds" />
           <Field label={t("fields.priority")}>
             <NativeSelect
               name="priority"

@@ -11,6 +11,7 @@ import { TaskSheet } from "@/features/tasks/components/task-sheet";
 import { useFilters } from "@/hooks/use-filters";
 import { withQuery } from "@/lib/api";
 import { t } from "@/lib/i18n";
+import { usePhotoNotice } from "../context";
 import { ProfileMenu } from "./profile-menu";
 
 const TABS = ["list", "board", "activity", "archived"] as const;
@@ -19,6 +20,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const { filters, setFilters } = useFilters();
   const [creating, setCreating] = useState(false);
+  usePhotoNotice();
   const closeTask = useCallback(() => setFilters({ task: undefined }), [setFilters]);
 
   return (

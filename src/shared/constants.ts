@@ -8,3 +8,5 @@ export const PASSWORD_MIN = 8;
 export const INVITE_DAYS = 7;
 export const RESET_HOURS = 1;
 export const SESSION_DAYS = 30;
+/** Faces shown on a task before the rest become "+2". */
+export const ASSIGNEES_SHOWN = 2;

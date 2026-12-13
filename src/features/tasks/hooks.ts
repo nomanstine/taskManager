@@ -4,7 +4,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAction } from "@/hooks/use-action";
 import type { Filters } from "@/hooks/use-filters";
 import type { TaskCreate, TaskPatch } from "@/shared/schemas";
-import type { Task, TaskDetail } from "@/shared/types";
+import type { Member, Task, TaskDetail } from "@/shared/types";
 import { tasksApi } from "./api";
 
 export function useTasks({ project, member, priority, q }: Filters, archived = false) {
@@ -23,7 +23,10 @@ export function useUpdateTask() {
     // show a dragged card or a changed field at once
     onMutate: async ({ id, patch }) => {
       await client.cancelQueries({ queryKey: ["tasks"] });
-      const apply = <T extends Task>(task: T) => (task.id === id ? ({ ...task, ...patch } as T) : task);
+      const { assigneeIds, ...fields } = patch;
+      const members = client.getQueryData<Member[]>(["members"]) ?? [];
+      const change = { ...fields, ...(assigneeIds && { assignees: members.filter((member) => assigneeIds.includes(member.id)) }) };
+      const apply = <T extends Task>(task: T) => (task.id === id ? ({ ...task, ...change } as T) : task);
       client.setQueriesData<Task[]>({ queryKey: ["tasks"] }, (tasks) => tasks?.map(apply));
       client.setQueryData<TaskDetail>(["task", id], (task) => task && apply(task));
     },

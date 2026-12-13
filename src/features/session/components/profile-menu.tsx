@@ -6,17 +6,20 @@ import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { useSignOut } from "@/features/auth/hooks";
 import { t } from "@/lib/i18n";
-import { useSession } from "../context";
+import { useRemovePhoto, useSession } from "../context";
 import { PasswordDialog } from "./password-dialog";
 import { SettingsDialog } from "./settings-dialog";
 
 export function ProfileMenu() {
-  const { member } = useSession();
+  const { member, googlePhoto } = useSession();
+  const removePhoto = useRemovePhoto();
   const signOut = useSignOut();
   const [dialog, setDialog] = useState<"settings" | "password">();
 
   const items = [
     { label: t("profile.settings"), run: () => setDialog("settings") },
+    ...(googlePhoto ? [{ label: t("profile.googlePhoto"), run: () => window.location.assign("/api/auth/google") }] : []),
+    ...(member.photo ? [{ label: t("profile.removePhoto"), run: () => removePhoto.mutate() }] : []),
     { label: t("password.title"), run: () => setDialog("password") },
     { label: t("profile.signOut"), run: () => signOut.mutate() },
   ];
@@ -26,13 +29,13 @@ export function ProfileMenu() {
       <DropdownMenu.Root modal={false}>
         <DropdownMenu.Trigger asChild>
           <Button size="icon" variant="ghost" aria-label={t("profile.menu")}>
-            <Avatar name={member.name} />
+            <Avatar name={member.name} photo={member.photo} />
           </Button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu" align="end" sideOffset={6}>
             <DropdownMenu.Label className="menu-head">
-              <Avatar name={member.name} />
+              <Avatar name={member.name} photo={member.photo} />
               {member.name}
             </DropdownMenu.Label>
             {items.map((item) => (
