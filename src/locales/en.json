@@ -1,0 +1,107 @@
+{
+  "meta": { "locale": "en-GB" },
+  "app": { "name": "Tasks", "description": "Projects, tasks, comments and a full activity log for your team." },
+  "tabs": { "list": "List", "board": "Kanban", "activity": "Activity", "archived": "Archived" },
+  "actions": {
+    "save": "Save", "cancel": "Cancel", "close": "Close", "delete": "Delete",
+    "newTask": "New task", "createTask": "Create task", "archive": "Archive", "restore": "Restore",
+    "loadMore": "Load more ({count} older)", "openTask": "Open task"
+  },
+  "status": { "todo": "To do", "in_progress": "In progress", "review": "Review", "done": "Done" },
+  "priority": { "high": "High", "medium": "Medium", "low": "Low" },
+  "theme": { "auto": "Same as device", "light": "Light", "dark": "Dark" },
+  "fields": {
+    "title": "Title", "description": "Description", "status": "Status", "priority": "Priority",
+    "assigneeId": "Assigned to", "projectId": "Project", "dueDate": "Due date",
+    "name": "Name", "email": "Email", "password": "Password"
+  },
+  "common": { "unassigned": "Unassigned", "noDate": "No date", "none": "(empty)", "loading": "Loading…" },
+  "filters": {
+    "search": "Search tasks", "allPriorities": "All priorities", "allAssignees": "All assignees",
+    "allMembers": "All members", "allActivity": "All activity",
+    "label": { "priority": "Filter by priority", "member": "Filter by member", "type": "Filter by activity type" }
+  },
+  "projects": {
+    "heading": "Projects", "all": "All projects", "new": "New project", "rename": "Rename project",
+    "delete": "Delete project", "createFirst": "Create a project first",
+    "deleteWarning": { "one": "This permanently deletes the project and its {count} task, including archived ones. It cannot be undone.", "other": "This permanently deletes the project and its {count} tasks, including archived ones. It cannot be undone." }
+  },
+  "tasks": {
+    "count": { "one": "{count} task", "other": "{count} tasks" },
+    "empty": "No tasks", "archivedEmpty": "Nothing archived here",
+    "archivedHint": "Done tasks come here when you archive them, or automatically after the time set in Settings.",
+    "archiveDone": "Archive all done ({count})", "number": "TASK-{id}",
+    "delete": "Delete task", "deleteWarning": "This permanently deletes the task and its comments. It cannot be undone.",
+    "activity": "Task activity"
+  },
+  "comments": {
+    "heading": "Comments", "empty": "No comments yet", "placeholder": "Write a comment (Ctrl+Enter to post)",
+    "post": "Post comment", "edited": "edited", "editLabel": "Edit comment", "delete": "Delete comment", "word": "delete"
+  },
+  "confirm": { "type": "To confirm, type", "below": "below" },
+  "activity": {
+    "empty": "No activity here yet", "auto": "Auto",
+    "types": { "task": "Tasks", "comment": "Comments", "project": "Projects", "account": "Account and settings" },
+    "change": "{from} → {to}",
+    "actions": {
+      "task": {
+        "created": "created “{title}”", "updated": "changed {field} of “{title}”", "archived": "archived “{title}”",
+        "restored": "restored “{title}”", "deleted": "deleted “{title}”",
+        "auto_archived": "archived “{title}” (done for {count} days)"
+      },
+      "comment": { "added": "commented on “{title}”", "edited": "edited a comment on “{title}”", "deleted": "deleted a comment on “{title}”" },
+      "project": { "created": "created project “{name}”", "renamed": "renamed a project", "deleted": "deleted project “{name}” and its tasks ({count})" },
+      "account": {
+        "invited": "invited {name}", "invite_cancelled": "cancelled the invite for {name}", "joined": "set a password and joined",
+        "password_changed": "changed their password", "password_reset": "set a new password with a reset link",
+        "signed_in": "signed in", "signed_out": "signed out", "theme_changed": "changed the theme",
+        "auto_archive_changed": "changed auto-archive"
+      }
+    }
+  },
+  "members": {
+    "invite": "Invite member", "inviteTitle": "Invite a new member", "createLink": "Create invite link",
+    "waiting": "Waiting to set a password", "link": "Link", "linkTitle": "Invite link for {name}",
+    "linkHint": "The mail could not be sent. Send this link to {email} yourself. It works once, for {days} days.",
+    "linkMailed": "Mailed to {email}. You can also send this link yourself. It works once, for {days} days.",
+    "copy": "Copy link", "copied": "Link copied", "copyFailed": "Select the link and copy it",
+    "cancelInvite": "Cancel invite", "cancelWarning": "This removes {name} from the members."
+  },
+  "profile": { "menu": "Profile", "settings": "Settings", "signOut": "Sign out" },
+  "password": { "title": "Change password", "current": "Current password", "changed": "Password changed" },
+  "forgot": {
+    "title": "Forgot password?", "hint": "Enter your email and we will send you a link to set a new password.",
+    "send": "Send link", "sent": "If that email belongs to a member, a link is on its way. It works for {hours} hour. Check spam too."
+  },
+  "setup": {
+    "title": "Create the first account", "hint": "The app has no members yet. Enter the setup code you configured for this app.",
+    "code": "Setup code", "create": "Create account and sign in"
+  },
+  "mail": {
+    "invite": {
+      "subject": "{inviter} invited you to Tasks",
+      "text": "Hi {name},\n\n{inviter} invited you to Tasks. Set your password to join:\n\n{url}\n\nThe link works once, for {days} days."
+    },
+    "reset": {
+      "subject": "Set a new password for Tasks",
+      "text": "Hi {name},\n\nSet a new password here:\n\n{url}\n\nThe link works once, for {hours} hour. If you did not ask for this, ignore this mail; your password stays the same."
+    }
+  },
+  "settings": {
+    "title": "Settings", "theme": "Theme", "autoArchive": "Auto-archive done tasks after", "never": "Never",
+    "days": { "one": "{count} day", "other": "{count} days" }
+  },
+  "auth": {
+    "signIn": "Sign in", "signInHint": "Only invited members can sign in. New members: open your invite link.",
+    "welcome": "Welcome, {name}", "setPasswordHint": "Set a password for {email}", "setPassword": "Set password and sign in",
+    "newPassword": "New password ({count} or more characters)", "again": "Type it again", "mismatch": "The passwords do not match.",
+    "short": "Use at least {count} characters.", "goSignIn": "Go to sign in",
+    "resetTitle": "New password for {name}", "resetHint": "Choose a new password for {email}. Other devices will be signed out."
+  },
+  "errors": {
+    "unknown": "Something went wrong. Try again.", "wrongPassword": "Current password is incorrect.", "wrongCode": "Setup code is incorrect.", "network": "Cannot reach the server.", "invalid": "Check what you entered and try again.",
+    "taken": "That name or email is already used.", "notFound": "That item no longer exists.", "forbidden": "You are not allowed to do that.",
+    "signedOut": "Please sign in again.", "badCredentials": "Email or password is incorrect.",
+    "tooManyAttempts": "Too many wrong passwords. Try again in 15 minutes.", "inviteInvalid": "This link has been used, cancelled or has expired."
+  }
+}

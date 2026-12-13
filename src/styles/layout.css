@@ -1,0 +1,23 @@
+@layer components {
+  .header { @apply flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-3; }
+  .spacer { @apply flex-1; }
+  .tabs { @apply flex rounded-lg bg-bg p-0.5; }
+  .tab { @apply rounded-md px-3 py-1.5 text-body; }
+  .tab[aria-current="page"] { @apply bg-surface font-semibold shadow-sm; }
+
+  .shell { @apply flex-1 md:grid md:grid-cols-[220px_minmax(0,1fr)]; }
+  .sidebar { @apply flex max-h-60 flex-col gap-0.5 overflow-y-auto border-b border-line p-3 md:max-h-none md:border-r md:border-b-0; }
+  .sidebar-head { @apply flex items-center justify-between px-2 py-1 text-heading; }
+  .nav-item { @apply flex items-center justify-between gap-2 rounded-md px-2 py-1.5; }
+  .nav-item[aria-current="true"] { @apply bg-accent-soft font-semibold text-accent; }
+
+  .sidebar-foot { @apply px-2 pt-2; }
+
+  .content { @apply stack min-w-0 p-4; }
+  .page-head { @apply flex flex-wrap items-center gap-2; }
+  .filters { @apply flex flex-wrap items-center gap-2; }
+  .filters .control-search { @apply w-56; }
+
+  .centered { @apply grid min-h-screen place-items-center p-5; }
+  .auth-card { @apply stack w-[min(340px,90vw)] text-center; }
+}

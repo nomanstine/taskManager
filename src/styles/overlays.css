@@ -1,0 +1,8 @@
+@layer components {
+  .backdrop { @apply fixed inset-0 z-20 bg-backdrop; }
+  .dialog { @apply floating stack fixed top-1/2 left-1/2 z-30 max-h-[85vh] w-[min(440px,94vw)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5; }
+  .sheet { @apply stack fixed inset-y-0 right-0 z-30 w-[min(540px,100vw)] overflow-y-auto border-l border-line bg-surface p-5 shadow-float; }
+  .menu { @apply floating z-30 flex min-w-52 flex-col gap-0.5 p-2; }
+  .menu-head { @apply flex items-center gap-2 px-2 py-1 text-strong; }
+  .menu-item { @apply cursor-pointer rounded-md px-3 py-1.5 outline-none data-[highlighted]:bg-accent-soft; }
+}

@@ -1,0 +1,24 @@
+@layer components {
+  .board { @apply grid auto-cols-[minmax(210px,1fr)] grid-flow-col items-start gap-3 overflow-x-auto; }
+  .column { @apply flex min-h-60 flex-col gap-2 rounded-xl border-2 border-dashed border-transparent bg-line p-2; }
+  .column[data-over="true"] { @apply border-accent bg-accent-soft; }
+  .card { @apply surface flex cursor-grab flex-col gap-2 p-2.5 text-left; }
+  .task-group { @apply flex flex-col gap-1; }
+  .row-wrap { @apply flex gap-2; }
+  .row { @apply surface grid w-full min-w-0 cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 px-3 py-2 text-left md:grid-cols-[minmax(0,1fr)_150px_130px_80px_60px]; }
+  .row-extra { @apply max-md:hidden; }
+  .meta { @apply flex flex-wrap items-center gap-2 text-caption; }
+  .meta svg { @apply size-3.5; }
+  .owner { @apply inline-flex min-w-0 items-center gap-1.5 text-caption; }
+  .tag { @apply rounded bg-bg px-1.5 py-0.5 text-caption; }
+  .pill { @apply rounded-full border border-current px-2 text-center text-xs font-semibold whitespace-nowrap; }
+  .pill-high { @apply text-danger; }
+  .pill-medium { @apply text-warning; }
+  .pill-low { @apply text-success; }
+  .overdue { @apply font-semibold text-danger; }
+
+  .field-grid { @apply grid gap-2 sm:grid-cols-2; }
+  .comment { @apply flex items-start gap-2; }
+  .comment-body { @apply flex min-w-0 flex-1 flex-col break-words whitespace-pre-wrap; }
+  .event { @apply flex flex-col border-b border-line py-2 break-words; }
+}

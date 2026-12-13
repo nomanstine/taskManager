@@ -1,0 +1,24 @@
+/* Every colour is defined here once, with its light and dark value. */
+@theme {
+  --color-*: initial;
+  --color-bg: light-dark(#f5f6f8, #12151c);
+  --color-surface: light-dark(#ffffff, #1b1f29);
+  --color-ink: light-dark(#1c2230, #e8eaf0);
+  --color-mute: light-dark(#667085, #98a1b3);
+  --color-line: light-dark(#e3e6ec, #2c3240);
+  --color-accent: light-dark(#3b5bdb, #8ea2ff);
+  --color-accent-soft: light-dark(#edf0fd, #252c47);
+  --color-danger: light-dark(#c92a2a, #ff8787);
+  --color-warning: light-dark(#b45309, #f5b454);
+  --color-success: light-dark(#2b7a3d, #7fd491);
+  --color-backdrop: rgb(0 0 0 / 0.4);
+  --shadow-float: 0 8px 30px rgb(0 0 0 / 0.18);
+}
+
+@layer base {
+  :root { color-scheme: light dark; }
+  :root[data-mode="light"] { color-scheme: light; }
+  :root[data-mode="dark"] { color-scheme: dark; }
+  body { @apply flex min-h-screen flex-col bg-bg font-sans text-sm text-ink; }
+  :focus-visible { @apply outline-2 outline-offset-1 outline-accent; }
+}

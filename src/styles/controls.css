@@ -1,0 +1,21 @@
+@layer components {
+  .btn { @apply surface inline-flex cursor-pointer items-center justify-center gap-1.5 px-3 py-1.5 disabled:cursor-default disabled:opacity-45; }
+  .btn-primary { @apply border-accent bg-accent font-semibold text-surface; }
+  .btn-danger { @apply border-danger text-danger; }
+  .btn-ghost { @apply border-transparent bg-transparent; }
+  .btn-menu { @apply w-full justify-start border-transparent bg-transparent hover:bg-accent-soft; }
+  .btn-sm { @apply px-2 py-0.5 text-xs; }
+  .btn-icon { @apply size-8 p-0; }
+  .btn svg { @apply size-4; }
+
+  .control { @apply surface w-full min-w-0 px-2.5 py-1.5 text-body; }
+  .control-area { @apply resize-y; }
+  .control-title { @apply text-title; }
+  .control-inline { @apply w-auto; }
+
+  .field { @apply flex min-w-0 flex-col gap-1 text-label; }
+  .form { @apply stack; }
+  .actions { @apply flex flex-wrap items-center gap-2; }
+
+  .avatar { @apply inline-grid size-7 flex-none place-items-center rounded-full bg-accent-soft text-xs font-bold text-accent; }
+}

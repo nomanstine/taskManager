@@ -1,0 +1,13 @@
+{
+  "password": "demo1234",
+  "members": ["Rafi", "Nadia", "Tanvir", "Mitu", "Sadia", "Arif"],
+  "projects": ["Website Redesign", "Mobile App", "Internal Tools"],
+  "tasks": [
+    { "project": "Website Redesign", "title": "Design new homepage", "status": "review", "priority": "high", "dueIn": 1, "assignee": "Mitu", "creator": "Rafi", "description": "Hero, pricing and footer for desktop and mobile." },
+    { "project": "Website Redesign", "title": "Build responsive navbar", "status": "in_progress", "priority": "medium", "dueIn": 4, "assignee": "Nadia", "creator": "Mitu", "description": "Collapses into a menu on small screens." },
+    { "project": "Mobile App", "title": "Login API", "status": "in_progress", "priority": "high", "dueIn": 3, "assignee": "Arif", "creator": "Tanvir", "description": "Token-based login and refresh." },
+    { "project": "Mobile App", "title": "Mobile login screen", "status": "todo", "priority": "high", "dueIn": 6, "assignee": "Sadia", "creator": "Nadia", "description": "Uses the login API." },
+    { "project": "Internal Tools", "title": "Daily database backup", "status": "todo", "priority": "medium", "dueIn": -1, "assignee": "Tanvir", "creator": "Arif", "description": "Keep the last 14 days." },
+    { "project": "Website Redesign", "title": "Set up build pipeline", "status": "done", "priority": "low", "dueIn": -4, "assignee": "Rafi", "creator": "Rafi", "description": "Automatic build on every change." }
+  ]
+}

@@ -1,0 +1,17 @@
+/* Text styles. Components use these names and never set font size, weight or colour themselves. */
+@utility text-brand { @apply text-lg font-bold text-ink; }
+@utility text-title { @apply text-lg font-semibold text-ink; }
+@utility text-heading { @apply text-xs font-semibold uppercase tracking-wide text-mute; }
+@utility text-label { @apply text-xs text-mute; }
+@utility text-caption { @apply text-xs text-mute; }
+@utility text-body { @apply text-sm text-ink; }
+@utility text-strong { @apply text-sm font-semibold text-ink; }
+@utility text-link { @apply cursor-pointer text-accent hover:underline; }
+@utility text-error { @apply text-sm text-danger; }
+
+/* Shared surfaces */
+@utility surface { @apply rounded-lg border border-line bg-surface; }
+@utility floating { @apply rounded-xl border border-line bg-surface shadow-float; }
+
+/* Shared layout */
+@utility stack { @apply flex flex-col gap-3; }
