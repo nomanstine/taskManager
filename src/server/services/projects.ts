@@ -1,4 +1,5 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
+import type { ProjectPatch } from "@/shared/schemas";
 import type { CurrentMember, Project } from "@/shared/types";
 import { logActivity } from "../activity";
 import { db, type Tx } from "../db";
@@ -10,6 +11,7 @@ export const listProjects = (): Promise<Project[]> =>
     .select({
       id: projects.id,
       name: projects.name,
+      archived: sql<boolean>`${projects.archivedAt} is not null`,
       openCount: sql`count(${tasks.id}) filter (where ${tasks.archivedAt} is null and ${tasks.status} <> 'done')`.mapWith(Number),
       taskCount: sql`count(${tasks.id})`.mapWith(Number),
     })
@@ -32,17 +34,28 @@ export function createProject(member: CurrentMember, name: string) {
   });
 }
 
-export function renameProject(member: CurrentMember, id: number, name: string) {
+export function updateProject(member: CurrentMember, id: number, { name, archived }: ProjectPatch) {
   return db().transaction(async (tx) => {
     const project = await findProject(tx, id);
-    if (project.name === name) return;
-    await tx.update(projects).set({ name }).where(eq(projects.id, id));
-    await logActivity(tx, {
-      actorId: member.id,
-      action: "project.renamed",
-      projectIds: [id],
-      details: { from: project.name, to: name },
-    });
+    const log = (action: `project.${string}`, details: Record<string, string>) =>
+      logActivity(tx, { actorId: member.id, action, projectIds: [id], details });
+
+    if (name !== undefined && name !== project.name) {
+      await tx.update(projects).set({ name }).where(eq(projects.id, id));
+      await log("project.renamed", { from: project.name, to: name });
+    }
+
+    if (archived !== undefined && archived !== Boolean(project.archivedAt)) {
+      await tx.update(projects).set({ archivedAt: archived ? new Date() : null }).where(eq(projects.id, id));
+      // done tasks get the full auto-archive time again after a restore
+      if (!archived) {
+        await tx
+          .update(tasks)
+          .set({ doneAt: new Date() })
+          .where(and(eq(tasks.projectId, id), eq(tasks.status, "done"), isNull(tasks.archivedAt)));
+      }
+      await log(archived ? "project.archived" : "project.restored", { name: name ?? project.name });
+    }
   });
 }
 

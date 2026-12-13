@@ -1,7 +1,9 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
+import { ArchivedProjects } from "@/features/projects/components/archived-projects";
 import { PageHead } from "@/features/projects/components/page-head";
+import { useProjects } from "@/features/projects/hooks";
 import { useFilters } from "@/hooks/use-filters";
 import { t } from "@/lib/i18n";
 import { useArchiveDone, useTasks, useUpdateTask } from "../hooks";
@@ -15,6 +17,9 @@ export function TasksScreen({ view }: { view: "board" | "list" | "archived" }) {
   const query = useTasks(filters, archived);
   const update = useUpdateTask();
   const archiveDone = useArchiveDone();
+  const projects = useProjects().data ?? [];
+  // listed on the Archived tab while no single project is selected
+  const archivedProjects = archived && !filters.project ? projects.filter((project) => project.archived) : [];
 
   const tasks = query.data ?? [];
   const done = archived ? [] : tasks.filter((task) => task.status === "done");
@@ -30,6 +35,7 @@ export function TasksScreen({ view }: { view: "board" | "list" | "archived" }) {
         )}
       </PageHead>
       <FiltersBar view="tasks" count={tasks.length} />
+      {archivedProjects.length > 0 && <ArchivedProjects projects={archivedProjects} />}
       {query.isPending ? (
         <p className="text-caption">{t("common.loading")}</p>
       ) : view === "board" ? (

@@ -1,4 +1,4 @@
-import { and, eq, ilike, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
+import { and, eq, ilike, isNotNull, isNull, lte, notInArray, or, sql } from "drizzle-orm";
 import type { TaskCreate, TaskPatch } from "@/shared/schemas";
 import type { CurrentMember, Priority, Task, TaskDetail } from "@/shared/types";
 import { logActivity } from "../activity";
@@ -24,7 +24,14 @@ export async function autoArchive() {
     const archived = await tx
       .update(tasks)
       .set({ archivedAt: new Date() })
-      .where(and(eq(tasks.status, "done"), isNull(tasks.archivedAt), lte(tasks.doneAt, cutoff)))
+      .where(
+        and(
+          eq(tasks.status, "done"),
+          isNull(tasks.archivedAt),
+          lte(tasks.doneAt, cutoff),
+          notInArray(tasks.projectId, tx.select({ id: projects.id }).from(projects).where(isNotNull(projects.archivedAt))),
+        ),
+      )
       .returning({ id: tasks.id, projectId: tasks.projectId, title: tasks.title });
     for (const task of archived) {
       await logActivity(tx, {
@@ -54,6 +61,7 @@ export function listTasks(filters: TaskFilters, tx: Executor = db()): Promise<Ta
       assigneeId: tasks.assigneeId,
       assigneeName: members.name,
       archived: sql<boolean>`${tasks.archivedAt} is not null`,
+      projectArchived: sql<boolean>`${projects.archivedAt} is not null`,
       commentCount: sql`(select count(*) from ${comments} where ${comments.taskId} = ${tasks.id})`.mapWith(Number),
     })
     .from(tasks)
@@ -66,7 +74,12 @@ export function listTasks(filters: TaskFilters, tx: Executor = db()): Promise<Ta
         assigneeId ? eq(tasks.assigneeId, assigneeId) : undefined,
         priority ? eq(tasks.priority, priority) : undefined,
         search ? or(ilike(tasks.title, like), ilike(tasks.description, like)) : undefined,
-        archived === undefined ? undefined : archived ? isNotNull(tasks.archivedAt) : isNull(tasks.archivedAt),
+        // a task counts as archived if it, or its whole project, is archived
+        archived === undefined
+          ? undefined
+          : archived
+            ? or(isNotNull(tasks.archivedAt), isNotNull(projects.archivedAt))
+            : and(isNull(tasks.archivedAt), isNull(projects.archivedAt)),
       ),
     )
     .orderBy(tasks.id);
@@ -105,18 +118,26 @@ export async function lockTask(tx: Tx, id: number) {
   return task;
 }
 
-/** Name of a referenced row, or a 400 if the id does not exist. */
-async function nameOf(tx: Tx, table: typeof members | typeof projects, id: number | null) {
+/** Name of a referenced member, or a 400 if the id does not exist. */
+async function memberName(tx: Tx, id: number | null) {
   if (id === null) return null;
-  const [row] = await tx.select({ name: table.name }).from(table).where(eq(table.id, id));
+  const [row] = await tx.select({ name: members.name }).from(members).where(eq(members.id, id));
   if (!row) throw new ApiError(400, "invalid");
+  return row.name;
+}
+
+/** Name of the project a task is going into. Archived projects take no new tasks. */
+async function targetProject(tx: Tx, id: number) {
+  const [row] = await tx.select().from(projects).where(eq(projects.id, id)).for("share");
+  if (!row) throw new ApiError(400, "invalid");
+  if (row.archivedAt) throw new ApiError(409, "projectArchived");
   return row.name;
 }
 
 export function createTask(member: CurrentMember, input: TaskCreate) {
   return db().transaction(async (tx) => {
-    await nameOf(tx, projects, input.projectId);
-    await nameOf(tx, members, input.assigneeId);
+    await targetProject(tx, input.projectId);
+    await memberName(tx, input.assigneeId);
     const [task] = await tx.insert(tasks).values({ ...input, createdBy: member.id }).returning({ id: tasks.id });
     await logActivity(tx, {
       actorId: member.id,
@@ -143,11 +164,11 @@ export function updateTask(member: CurrentMember, id: number, patch: TaskPatch) 
       let to = value === null ? null : String(value);
       if (field === "assigneeId") {
         from = task.assigneeName;
-        to = await nameOf(tx, members, value as number | null);
+        to = await memberName(tx, value as number | null);
       }
       if (field === "projectId") {
         from = task.projectName;
-        to = await nameOf(tx, projects, value as number);
+        to = await targetProject(tx, value as number);
       }
 
       await tx

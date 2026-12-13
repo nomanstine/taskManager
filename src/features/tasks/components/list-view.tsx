@@ -50,7 +50,8 @@ export function ArchivedView({ tasks, showProject, onOpen, onRestore }: Props & 
       {tasks.map((task) => (
         <div key={task.id} className="row-wrap">
           <TaskRow task={task} showProject={showProject} onOpen={onOpen} showStatus />
-          <Button onClick={() => onRestore(task.id)}>{t("actions.restore")}</Button>
+          {/* a task in an archived project comes back by restoring the project */}
+          {!task.projectArchived && <Button onClick={() => onRestore(task.id)}>{t("actions.restore")}</Button>}
         </div>
       ))}
       {!tasks.length && <p className="text-caption">{t("tasks.archivedEmpty")}</p>}

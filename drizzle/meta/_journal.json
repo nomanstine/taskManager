@@ -15,6 +15,13 @@
       "when": 1797110820527,
       "tag": "0001_append_only_log",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797174121847,
+      "tag": "0002_project_archive",
+      "breakpoints": true
     }
   ]
 }

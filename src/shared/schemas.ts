@@ -12,6 +12,7 @@ export const forgotPasswordSchema = z.object({ email });
 export const inviteSchema = z.object({ name: text(40), email });
 export const setupSchema = setPasswordSchema.extend({ code: z.string().min(1).max(200), name: text(40), email });
 export const projectSchema = z.object({ name: text(80) });
+export const projectPatchSchema = z.object({ name: text(80), archived: z.boolean() }).partial();
 
 const taskFields = {
   projectId: id,
@@ -34,4 +35,5 @@ export const settingsSchema = z.object({
 
 export type TaskCreate = z.infer<typeof taskCreateSchema>;
 export type TaskPatch = z.infer<typeof taskPatchSchema>;
+export type ProjectPatch = z.infer<typeof projectPatchSchema>;
 export type SettingsInput = z.infer<typeof settingsSchema>;

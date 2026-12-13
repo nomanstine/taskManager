@@ -10,12 +10,12 @@ import { InviteDialog } from "@/features/members/components/invite-dialog";
 import { useFilters } from "@/hooks/use-filters";
 import { withQuery } from "@/lib/api";
 import { t } from "@/lib/i18n";
-import { useCreateProject, useProjects } from "../hooks";
+import { useActiveProjects, useCreateProject } from "../hooks";
 
 export function Sidebar() {
   const { filters, setFilters } = useFilters();
   const pathname = usePathname();
-  const { data: projects = [] } = useProjects();
+  const { data: projects = [] } = useActiveProjects();
   const createProject = useCreateProject();
   const [dialog, setDialog] = useState<"project" | "invite">();
 

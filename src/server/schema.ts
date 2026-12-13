@@ -76,6 +76,7 @@ export const projects = pgTable(
   {
     id: id(),
     name: text().notNull(),
+    archivedAt: time(), // its tasks leave the board and list with it
     createdBy: integer().notNull().references(() => members.id),
     createdAt: createdAt(),
   },

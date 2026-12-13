@@ -8,7 +8,7 @@ export type ActivityType = (typeof ACTIVITY_TYPES)[number];
 export type Member = { id: number; name: string; email: string; joined: boolean };
 export type CurrentMember = { id: number; name: string; email: string; theme: Theme };
 export type Session = { member: CurrentMember; settings: { autoArchiveDays: number } };
-export type Project = { id: number; name: string; openCount: number; taskCount: number };
+export type Project = { id: number; name: string; archived: boolean; openCount: number; taskCount: number };
 
 export type Task = {
   id: number;
@@ -22,6 +22,7 @@ export type Task = {
   assigneeId: number | null;
   assigneeName: string | null;
   archived: boolean;
+  projectArchived: boolean;
   commentCount: number;
 };
 

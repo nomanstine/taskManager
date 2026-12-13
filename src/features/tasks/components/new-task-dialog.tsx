@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { Field, Input, NativeSelect, Textarea } from "@/components/ui/form";
 import { useMembers } from "@/features/members/hooks";
-import { useProjects } from "@/features/projects/hooks";
+import { useActiveProjects } from "@/features/projects/hooks";
 import { useFilters } from "@/hooks/use-filters";
 import { t } from "@/lib/i18n";
 import { PRIORITIES } from "@/shared/constants";
@@ -14,7 +14,7 @@ import { useCreateTask } from "../hooks";
 
 export function NewTaskDialog({ onClose }: { onClose: () => void }) {
   const { filters } = useFilters();
-  const projects = useProjects();
+  const projects = useActiveProjects();
   const { data: members = [] } = useMembers();
   const create = useCreateTask();
 
@@ -47,7 +47,7 @@ export function NewTaskDialog({ onClose }: { onClose: () => void }) {
           <Field label={t("fields.projectId")}>
             <NativeSelect
               name="projectId"
-              defaultValue={filters.project ?? projects.data[0].id}
+              defaultValue={(projects.data.find((p) => p.id === filters.project) ?? projects.data[0]).id}
               options={projects.data.map((p) => ({ value: p.id, label: p.name }))}
             />
           </Field>

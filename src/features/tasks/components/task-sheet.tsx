@@ -43,9 +43,11 @@ export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) 
       onClose={onClose}
       actions={
         <>
-          <Button onClick={() => update.mutate({ id, patch: { archived: !task.archived } })}>
-            {t(task.archived ? "actions.restore" : "actions.archive")}
-          </Button>
+          {!task.projectArchived && (
+            <Button onClick={() => update.mutate({ id, patch: { archived: !task.archived } })}>
+              {t(task.archived ? "actions.restore" : "actions.archive")}
+            </Button>
+          )}
           <Button size="icon" variant="danger" title={t("tasks.delete")} aria-label={t("tasks.delete")} onClick={() => setConfirming(true)}>
             <Trash2 />
           </Button>
@@ -68,6 +70,7 @@ export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) 
           else event.target.value = task.title;
         }}
       />
+      {task.projectArchived && <p className="text-caption">{t("tasks.inArchivedProject")}</p>}
       <div className="field-grid">
         <Field label={t("fields.status")}>
           <NativeSelect
@@ -94,7 +97,9 @@ export function TaskSheet({ id, onClose }: { id: number; onClose: () => void }) 
           <NativeSelect
             value={task.projectId}
             onChange={(event) => save("projectId", Number(event.target.value))}
-            options={projects.map((p) => ({ value: p.id, label: p.name }))}
+            options={projects
+              .filter((p) => !p.archived || p.id === task.projectId)
+              .map((p) => ({ value: p.id, label: p.name }))}
           />
         </Field>
         <Field label={t("fields.dueDate")}>

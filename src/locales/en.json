@@ -24,15 +24,17 @@
   "projects": {
     "heading": "Projects", "all": "All projects", "new": "New project", "rename": "Rename project",
     "delete": "Delete project", "createFirst": "Create a project first",
+    "archive": "Archive project", "restore": "Restore project", "archivedTag": "Archived", "archivedHeading": "Archived projects",
     "deleteWarning": { "one": "This permanently deletes the project and its {count} task, including archived ones. It cannot be undone.", "other": "This permanently deletes the project and its {count} tasks, including archived ones. It cannot be undone." }
   },
   "tasks": {
     "count": { "one": "{count} task", "other": "{count} tasks" },
     "empty": "No tasks", "archivedEmpty": "Nothing archived here",
-    "archivedHint": "Done tasks come here when you archive them, or automatically after the time set in Settings.",
+    "archivedHint": "Archived projects and their tasks are here, along with done tasks you archived or that were archived automatically.",
     "archiveDone": "Archive all done ({count})", "number": "TASK-{id}",
     "delete": "Delete task", "deleteWarning": "This permanently deletes the task and its comments. It cannot be undone.",
-    "activity": "Task activity"
+    "activity": "Task activity",
+    "inArchivedProject": "This task is in an archived project. Restore the project to bring it back."
   },
   "comments": {
     "heading": "Comments", "empty": "No comments yet", "placeholder": "Write a comment (Ctrl+Enter to post)",
@@ -50,7 +52,7 @@
         "auto_archived": "archived “{title}” (done for {count} days)"
       },
       "comment": { "added": "commented on “{title}”", "edited": "edited a comment on “{title}”", "deleted": "deleted a comment on “{title}”" },
-      "project": { "created": "created project “{name}”", "renamed": "renamed a project", "deleted": "deleted project “{name}” and its tasks ({count})" },
+      "project": { "created": "created project “{name}”", "renamed": "renamed a project", "archived": "archived project “{name}”", "restored": "restored project “{name}”", "deleted": "deleted project “{name}” and its tasks ({count})" },
       "account": {
         "invited": "invited {name}", "invite_cancelled": "cancelled the invite for {name}", "joined": "set a password and joined",
         "password_changed": "changed their password", "password_reset": "set a new password with a reset link",
@@ -100,7 +102,7 @@
   },
   "errors": {
     "unknown": "Something went wrong. Try again.", "wrongPassword": "Current password is incorrect.", "wrongCode": "Setup code is incorrect.", "network": "Cannot reach the server.", "invalid": "Check what you entered and try again.",
-    "taken": "That name or email is already used.", "notFound": "That item no longer exists.", "forbidden": "You are not allowed to do that.",
+    "taken": "That name or email is already used.", "projectArchived": "That project is archived. Restore it first.", "notFound": "That item no longer exists.", "forbidden": "You are not allowed to do that.",
     "signedOut": "Please sign in again.", "badCredentials": "Email or password is incorrect.",
     "tooManyAttempts": "Too many wrong passwords. Try again in 15 minutes.", "inviteInvalid": "This link has been used, cancelled or has expired."
   }

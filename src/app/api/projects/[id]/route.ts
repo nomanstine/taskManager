@@ -1,6 +1,6 @@
 import { route } from "@/server/route";
-import { deleteProject, renameProject } from "@/server/services/projects";
-import { projectSchema } from "@/shared/schemas";
+import { deleteProject, updateProject } from "@/server/services/projects";
+import { projectPatchSchema } from "@/shared/schemas";
 
-export const PATCH = route({ schema: projectSchema }, ({ member, id, body }) => renameProject(member, id, body.name));
+export const PATCH = route({ schema: projectPatchSchema }, ({ member, id, body }) => updateProject(member, id, body));
 export const DELETE = route({}, ({ member, id }) => deleteProject(member, id));
