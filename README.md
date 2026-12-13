@@ -47,7 +47,7 @@ Do not run `db:seed` on the real database: its demo password is public.
 
 ## Google profile photos (optional)
 
-Members can show their Google picture instead of initials. Google does not give out a picture for an email address, so each member chooses **Use my Google photo** in the profile menu once. This does not change how anyone signs in. Without these settings the menu item is hidden.
+Members can show their Google picture instead of initials. Google does not give out a picture for an email address, so each member chooses **Use my Google photo** in Settings once. This does not change how anyone signs in. Without these settings the button is hidden.
 
 1. In the [Google Cloud console](https://console.cloud.google.com), create a project, then set up the **OAuth consent screen** (external) and publish it.
 2. Under **Credentials**, create an **OAuth client ID** of type **Web application**.
@@ -56,7 +56,7 @@ Members can show their Google picture instead of initials. Google does not give 
 
 ## Passwords
 
-Members change their own password from the profile menu; it asks for the current one and signs out their other devices. A forgotten password is reset from "Forgot password?" on the sign-in page: the link goes only to that member's email and works once, for 1 hour.
+Members change their own password in Settings; it asks for the current one and signs out their other devices. A forgotten password is reset from "Forgot password?" on the sign-in page: the link goes only to that member's email and works once, for 1 hour.
 
 If mail is not working, whoever runs the server can print a reset link: `npm run member:reset -- you@example.com`.
 

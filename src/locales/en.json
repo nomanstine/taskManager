@@ -69,10 +69,10 @@
     "copy": "Copy link", "copied": "Link copied", "copyFailed": "Select the link and copy it",
     "cancelInvite": "Cancel invite", "cancelWarning": "This removes {name} from the members."
   },
-  "profile": {
-    "menu": "Profile", "settings": "Settings", "signOut": "Sign out",
-    "googlePhoto": "Use my Google photo", "removePhoto": "Remove photo", "photoSaved": "Photo updated",
-    "photoFailed": "Could not get the photo from Google. Try again."
+  "profile": { "menu": "Profile", "settings": "Settings", "signOut": "Sign out" },
+  "photo": {
+    "title": "Profile photo", "google": "Use my Google photo", "remove": "Remove photo", "saved": "Photo updated",
+    "failed": "Could not get the photo from Google. Try again."
   },
   "password": { "title": "Change password", "current": "Current password", "changed": "Password changed" },
   "forgot": {

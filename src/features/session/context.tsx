@@ -30,8 +30,8 @@ export function usePhotoNotice() {
   const pathname = usePathname();
   useEffect(() => {
     if (!result) return;
-    if (result === "saved") toast.success(t("profile.photoSaved"), { id: "photo" });
-    else toast.error(t("profile.photoFailed"), { id: "photo" });
+    if (result === "saved") toast.success(t("photo.saved"), { id: "photo" });
+    else toast.error(t("photo.failed"), { id: "photo" });
     router.replace(pathname);
   }, [result, pathname, router]);
 }

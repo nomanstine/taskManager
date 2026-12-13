@@ -9,6 +9,8 @@ import { t } from "@/lib/i18n";
 import { ARCHIVE_DAY_OPTIONS, THEMES } from "@/shared/constants";
 import { settingsSchema } from "@/shared/schemas";
 import { useSaveSettings, useSession } from "../context";
+import { PasswordSetting } from "./password-setting";
+import { PhotoSetting } from "./photo-setting";
 
 export function SettingsDialog({ onClose }: { onClose: () => void }) {
   const { member, settings } = useSession();
@@ -23,7 +25,8 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <Dialog title={t("settings.title")} onClose={onClose}>
-      <form className="form" onSubmit={submit}>
+      <PhotoSetting />
+      <form className="form section" onSubmit={submit}>
         <Field label={t("settings.theme")}>
           <NativeSelect name="theme" defaultValue={member.theme} options={THEMES.map((v) => ({ value: v, label: t(`theme.${v}`) }))} />
         </Field>
@@ -41,6 +44,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
           <Button onClick={onClose}>{t("actions.cancel")}</Button>
         </div>
       </form>
+      <PasswordSetting />
     </Dialog>
   );
 }
